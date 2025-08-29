@@ -1,0 +1,95 @@
+-- Omid Gay Hub – Taser Teleport + Omid's TP Forward
+
+local player = game.Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoid = character:WaitForChild("Humanoid")
+local hrp = character:WaitForChild("HumanoidRootPart")
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- GUI
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "OmidGayHub"
+screenGui.Parent = playerGui
+
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 250, 0, 200)
+mainFrame.Position = UDim2.new(0.5, -125, 0.5, -100)
+mainFrame.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+mainFrame.Active = true
+mainFrame.Draggable = true
+mainFrame.Parent = screenGui
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1,0,0,25)
+title.Position = UDim2.new(0,0,0,0)
+title.BackgroundColor3 = Color3.fromRGB(35,35,35)
+title.TextColor3 = Color3.fromRGB(255,255,255)
+title.Text = "Omid Gay Hub"
+title.Parent = mainFrame
+
+-- Taser Teleport Button
+local taserButton = Instance.new("TextButton")
+taserButton.Size = UDim2.new(0.8,0,0,40)
+taserButton.Position = UDim2.new(0.1,0,0.3,0)
+taserButton.BackgroundColor3 = Color3.fromRGB(100,100,255)
+taserButton.TextColor3 = Color3.fromRGB(255,255,255)
+taserButton.Text = "Taser Teleport"
+taserButton.Parent = mainFrame
+
+-- Omid's TP Forward Button
+local tpButton = Instance.new("TextButton")
+tpButton.Size = UDim2.new(0.8,0,0,40)
+tpButton.Position = UDim2.new(0.1,0,0.65,0)
+tpButton.BackgroundColor3 = Color3.fromRGB(100,255,100)
+tpButton.TextColor3 = Color3.fromRGB(0,0,0)
+tpButton.Text = "Omid's TP Forward"
+tpButton.Parent = mainFrame
+
+-- Functions
+local function SelfTase()
+    local bv = Instance.new("BodyVelocity")
+    bv.Velocity = Vector3.new(0,250,0)
+    bv.MaxForce = Vector3.new(1e6,1e6,1e6)
+    bv.Parent = hrp
+    game:GetService("Debris"):AddItem(bv,0.5)
+end
+
+local function Ragdoll()
+    humanoid.PlatformStand = true
+    for _, part in pairs(character:GetChildren()) do
+        if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then
+            local bv = Instance.new("BodyVelocity")
+            bv.Velocity = Vector3.new(0,0,0)
+            bv.MaxForce = Vector3.new(1e5,1e5,1e5)
+            bv.Parent = part
+            game:GetService("Debris"):AddItem(bv,0.1)
+        end
+    end
+end
+
+local function TeleportToBase()
+    hrp.CFrame = CFrame.new(0,10,0) -- replace with your base
+end
+
+-- Taser Teleport Click
+taserButton.MouseButton1Click:Connect(function()
+    SelfTase()
+    wait(0.2)
+    Ragdoll()
+    wait(0.3)
+    TeleportToBase()
+    print("Taser Teleport executed successfully!")
+end)
+
+-- Omid's TP Forward Click
+tpButton.MouseButton1Click:Connect(function()
+    humanoid.PlatformStand = true -- prevent knockback/damage
+    local forward = hrp.CFrame.LookVector
+    for i = 1, 20 do -- tries 1 stud, 2, 3... up to 20
+        local newPos = hrp.Position + forward * i
+        hrp.CFrame = CFrame.new(newPos)
+        wait(0.05)
+    end
+    humanoid.PlatformStand = false -- re-enable movement
+    print("Omid's TP Forward executed!")
+end)
